@@ -151,11 +151,10 @@ const Clip: React.FC<{s: Shot; frame?: boolean}> = ({s, frame}) => {
   const lt = useCurrentFrame() / FPS; // masa tempatan dalam Sequence shot
   const push = 1 + 0.04 * (lt / (s.t1 - s.t0));
   const z = s.z * push;
-  const fade = interpolate(lt, [0, 0.18], [0, 1], clamp);
   const ox = (0.5 - s.cx) * 100 * (z - 1) / z;
   const oy = (0.5 - s.cy) * 100 * (z - 1) / z;
   return (
-    <AbsoluteFill style={{opacity: frame ? 1 : fade, overflow: 'hidden'}}>
+    <AbsoluteFill style={{overflow: 'hidden'}}>
       <OffthreadVideo src={a(`clips/${s.id}.mp4`)} muted playbackRate={s.sp} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${z}) translate(${ox}%, ${oy}%)`}} />
     </AbsoluteFill>
   );
