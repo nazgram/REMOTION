@@ -67,22 +67,14 @@ const Pop: React.FC<{at: number; out?: number; children: React.ReactNode; style?
 };
 
 // Calitan berus kasar (macam poster)
-const Brush: React.FC<{w: number; h: number; color?: string; seed?: number; p: number}> = ({w, h, color = C.maroon, seed = 1, p}) => {
-  const pts: string[] = [];
-  const n = 26;
-  for (let i = 0; i <= n; i++) pts.push(`${(i / n) * w},${h * (0.06 + rnd(seed + i) * 0.1)}`);
-  for (let i = n; i >= 0; i--) pts.push(`${(i / n) * w},${h * (0.84 + rnd(seed + 40 + i) * 0.12)}`);
-  // hujung koyak
-  const tail = Array.from({length: 7}, (_, i) => `${w - rnd(seed + 90 + i) * w * 0.07},${(h * (i + 0.5)) / 7}`);
-  return (
-    <svg width={w} height={h} style={{position: 'absolute', left: 0, top: 0, clipPath: `inset(0 ${(1 - p) * 100}% 0 0)`}}>
-      <polygon points={[...pts, ...tail].join(' ')} fill={color} />
-      {Array.from({length: 5}, (_, i) => (
-        <rect key={i} x={w * (0.05 + rnd(seed + 200 + i) * 0.7)} y={h * (0.2 + i * 0.13)} width={w * (0.15 + rnd(seed + 300 + i) * 0.2)} height={2} fill="rgba(255,255,255,0.10)" />
-      ))}
-    </svg>
-  );
-};
+// Blok penuh (ganti calitan berus) — tutup semua teks, sapu masuk dari kiri
+const Brush: React.FC<{w: number; h: number; color?: string; seed?: number; p: number}> = ({w, h, color = C.maroon, p}) => (
+  <div style={{position: 'absolute', left: 0, top: 0, width: w, height: h, clipPath: `inset(-10% ${(1 - p) * 100}% -10% -10%)`}}>
+    <div style={{position: 'absolute', inset: 0, background: `linear-gradient(100deg, ${C.maroon}, ${C.deep})`, borderRadius: 28, transform: 'skewX(-6deg)', boxShadow: '0 16px 40px rgba(106,18,50,0.35)'}} />
+    <div style={{position: 'absolute', left: 14, right: 14, top: 12, bottom: 12, border: '2px solid rgba(255,227,236,0.45)', borderRadius: 20, transform: 'skewX(-6deg)'}} />
+  </div>
+);
+void rnd;
 
 // Teks atas calitan berus
 const BrushLabel: React.FC<{at: number; out?: number; w: number; h: number; children: React.ReactNode; x: number; y: number; seed?: number; rot?: number}> = ({at, out, w, h, children, x, y, seed = 3, rot = -4}) => {
@@ -254,7 +246,7 @@ const Hook: React.FC = () => {
       <Petals count={8} seed={2} corners={false} />
       <Pop at={v(0.1)} out={v(1.3)} style={{position: 'absolute', left: 0, width: W, top: 1180, textAlign: 'center', fontFamily: SCRIPT, fontSize: 150, color: C.maroon}}>Girls!</Pop>
       <div style={{position: 'absolute', left: 0, top: 0, opacity: pOut(t, v(5.25))}}>
-        <BrushLabel at={v(1.3)} w={840} h={320} x={W / 2} y={1330} seed={11} rot={-3}>
+        <BrushLabel at={v(1.3)} w={700} h={300} x={W / 2} y={1330} seed={11} rot={-3}>
           <div style={{display: 'flex', alignItems: 'center', gap: 26}}>
             <Icon name="gift" size={120} color={C.white} />
             <div style={{fontFamily: POP, fontWeight: 800, fontStyle: 'italic', color: C.white, lineHeight: 0.95, transform: 'skewX(-8deg)'}}>
@@ -281,8 +273,8 @@ const Title: React.FC = () => {
           <span key={i} style={{display: 'inline-block', opacity: pIn(t, v(6.25) + i * 0.04, 0.3), transform: `translateY(${(1 - pIn(t, v(6.25) + i * 0.04, 0.4, SOFTBACK)) * 50}px)`}}>{ch === ' ' ? ' ' : ch}</span>
         ))}
       </div>
-      <BrushLabel at={v(7.25)} w={940} h={220} x={W / 2} y={1395} seed={21} rot={-3}>
-        <div style={{fontFamily: SCRIPT, fontSize: 130, color: C.white, marginTop: 10}}>Tutorial Challenge</div>
+      <BrushLabel at={v(7.25)} w={900} h={190} x={W / 2} y={1390} seed={21} rot={-3}>
+        <div style={{fontFamily: POP, fontWeight: 800, fontStyle: 'italic', fontSize: 82, color: C.white, letterSpacing: 1}}>Tutorial Challenge</div>
       </BrushLabel>
     </AbsoluteFill>
   );
@@ -346,10 +338,10 @@ const Winner: React.FC = () => {
     <AbsoluteFill>
       <Split ids={['s12', 's13']} t0={v(28.7)} t1={v(33.65)} />
       <div style={{opacity: pOut(t, v(33.65), 0.25)}}>
-        <BrushLabel at={v(28.8)} w={520} h={170} x={360} y={1120} seed={33} rot={-5}>
-          <div style={{fontFamily: SCRIPT, fontSize: 120, color: C.white, marginTop: 8}}>Winner:</div>
+        <BrushLabel at={v(28.8)} w={460} h={170} x={330} y={1130} seed={33} rot={-4}>
+          <div style={{fontFamily: POP, fontWeight: 800, fontStyle: 'italic', fontSize: 84, color: C.white, letterSpacing: 2}}>WINNER</div>
         </BrushLabel>
-        <Pop at={v(29.6)} style={{position: 'absolute', top: 1060, left: 640, width: 360, fontFamily: POP, fontWeight: 700, fontStyle: 'italic', fontSize: 40, lineHeight: 1.15, color: C.char}}>highest engagement wins!</Pop>
+        <Pop at={v(29.6)} style={{position: 'absolute', top: 1072, left: 600, width: 420, fontFamily: POP, fontWeight: 700, fontStyle: 'italic', fontSize: 38, lineHeight: 1.15, color: C.char}}>highest engagement wins!</Pop>
         <div style={{position: 'absolute', top: 1270, left: 90, width: 900, height: 200, background: C.white, borderRadius: 40, boxShadow: '0 18px 50px rgba(140,29,67,0.18)', display: 'flex', justifyContent: 'space-around', alignItems: 'center', opacity: pIn(t, v(30.6), 0.3)}}>
           {items.map(([ic, lab, at]) => (
             <div key={lab} style={{display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: pIn(t, at, 0.2), transform: `scale(${0.5 + 0.5 * pIn(t, at, 0.4, SOFTBACK)})`}}>
@@ -367,7 +359,7 @@ const Prize: React.FC = () => (
   <AbsoluteFill>
     <FullBleed ids={['s14']} t0={v(33.6)} t1={v(35.7)} />
     <Petals count={16} seed={41} corners={false} />
-    <BrushLabel at={v(33.75)} out={v(35.7)} w={920} h={360} x={W / 2} y={1300} seed={44} rot={-3}>
+    <BrushLabel at={v(33.75)} out={v(35.7)} w={780} h={340} x={W / 2} y={1300} seed={44} rot={-3}>
       <div style={{display: 'flex', alignItems: 'center', gap: 30}}>
         <Icon name="gift" size={150} color={C.white} />
         <div style={{fontFamily: POP, fontWeight: 800, fontStyle: 'italic', color: C.white, lineHeight: 0.95, transform: 'skewX(-8deg)'}}>
@@ -411,8 +403,8 @@ const Outro: React.FC = () => {
       <Petals count={18} seed={61} corners={false} />
       <Pop at={v(40.45)} out={v(44.1)} style={{position: 'absolute', top: 1130, width: W, textAlign: 'center', fontFamily: POP, fontWeight: 600, fontSize: 64, color: C.char}}>Don't just wear it,</Pop>
       <div style={{position: 'absolute', left: 0, top: 0, opacity: pOut(t, v(44.1))}}>
-        <BrushLabel at={v(42.45)} w={1000} h={200} x={W / 2} y={1320} seed={66} rot={-3}>
-          <div style={{fontFamily: SCRIPT, fontSize: 92, color: C.white, marginTop: 8}}>show us how you style it!</div>
+        <BrushLabel at={v(42.45)} w={960} h={170} x={W / 2} y={1320} seed={66} rot={-3}>
+          <div style={{fontFamily: POP, fontWeight: 800, fontStyle: 'italic', fontSize: 58, color: C.white}}>show us how you style it!</div>
         </BrushLabel>
       </div>
       <Pop at={v(44.2)} out={END} style={{position: 'absolute', top: 1120, width: W, textAlign: 'center', fontFamily: POP, fontWeight: 600, fontSize: 52, color: C.char}}>Get creative & have fun</Pop>
