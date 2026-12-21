@@ -1,0 +1,25 @@
+{
+  "name": "nafesa-gold-3d",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "still": "remotion still src/index.ts NafesaGold3D",
+    "render": "remotion render src/index.ts NafesaGold3D out/NAFESA_Gold3D.mp4"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@react-three/fiber": "^8.18.0",
+    "@remotion/cli": "^4.0.550",
+    "@remotion/three": "^4.0.550",
+    "@types/three": "^0.187.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.550",
+    "three": "^0.188.0",
+    "typescript": "^7.1.2"
+  }
+}
