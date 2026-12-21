@@ -138,7 +138,7 @@ const Dust: React.FC<{t: number; opacity: number}> = ({t, opacity}) => {
 const Scene: React.FC = () => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
-  const t = frame / fps;
+  const t = (frame / fps) * 2; // 5s cut: old 10s timeline played at 2x
 
   const diamond = useMemo(() => extrude(shapes.diamond as Poly[], 0.12, 0.025), []);
   const letters = useMemo(() => (shapes.letters as Poly[][]).map((l) => extrude(l, 0.09, 0.018)), []);
@@ -158,7 +158,7 @@ const Scene: React.FC = () => {
   const S = 0.5; // whole logo scale in world units
   const dFinal = diamond.center.clone().multiplyScalar(S); // final position in logo layout
   const intro = interpolate(t, [0.2, 2.6], [0, 1], {...clamp, easing: easeOut});
-  const spinY = (1 - intro) * Math.PI * 2.5;
+  const spinY = (1 - intro) * Math.PI * 1.5;
   const tiltX = (1 - intro) * 0.5;
   const rise = interpolate(t, [3.3, 4.3], [0, 1], {...clamp, easing: easeInOut});
   const dScale = interpolate(intro, [0, 1], [0.55, 1.25]) * interpolate(rise, [0, 1], [1, 1]) * interpolate(rise, [0, 1], [1, 1 / 1.25]);
@@ -180,7 +180,26 @@ const Scene: React.FC = () => {
     <>
       <Env rotY={envRot} />
       <ambientLight intensity={0.15} />
-      <directionalLight position={[2, 3, 4]} intensity={1.6} color="#fff1d6" />
+      <directionalLight
+        position={[1.0, 1.6, 5]}
+        intensity={1.6}
+        color="#fff1d6"
+        castShadow
+        shadow-mapSize-width={2048}
+        shadow-mapSize-height={2048}
+        shadow-camera-left={-2}
+        shadow-camera-right={2}
+        shadow-camera-top={2}
+        shadow-camera-bottom={-2}
+        shadow-radius={10}
+        shadow-blurSamples={16}
+        shadow-bias={-0.0005}
+      />
+      {/* soft cast shadow on the backdrop */}
+      <mesh position={[0, 0, -0.35]} receiveShadow>
+        <planeGeometry args={[8, 12]} />
+        <shadowMaterial transparent opacity={0.32} color="#1a1f0c" />
+      </mesh>
       <directionalLight position={[-3, -1, 2]} intensity={0.5} color="#ffd8a0" />
 
       <Dust t={t} opacity={interpolate(t, [0.5, 2.5], [0, 0.7], clamp)} />
@@ -190,7 +209,7 @@ const Scene: React.FC = () => {
       </sprite>
 
       <group position={dPos} rotation={[tiltX, spinY + wobY, 0]} scale={S * dScale}>
-        <mesh geometry={diamond.geo} material={goldD} />
+        <mesh geometry={diamond.geo} material={goldD} castShadow />
       </group>
 
       {letters.map((L, i) => {
@@ -201,7 +220,7 @@ const Scene: React.FC = () => {
         const shimmerY = Math.sin((t - 6.8) * 1.1 - i * 0.35) * 0.12 * idle;
         return (
           <group key={i} position={[p.x, p.y - (1 - k) * 0.35, (1 - k) * 0.6]} rotation={[(1 - k) * -Math.PI * 0.55, (1 - k) * 0.6 + shimmerY, 0]} scale={S * (0.5 + 0.5 * k)}>
-            <mesh geometry={L.geo} material={goldL} />
+            <mesh geometry={L.geo} material={goldL} castShadow />
           </group>
         );
       })}
@@ -221,11 +240,11 @@ const Scene: React.FC = () => {
 export const NafesaGold: React.FC = () => {
   const {width, height} = useVideoConfig();
   const frame = useCurrentFrame();
-  const fadeOut = interpolate(frame, [288, 300], [1, 1], clamp);
+  const fadeOut = interpolate(frame, [148, 150], [1, 1], clamp);
   return (
     <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 46%, ${BG_IN} 0%, ${BG_OUT} 75%)`}}>
       <AbsoluteFill style={{opacity: fadeOut}}>
-        <ThreeCanvas width={width} height={height} camera={{fov: 30, position: [0, 0, 8], near: 0.1, far: 50}} gl={{antialias: true}}>
+        <ThreeCanvas shadows="variance" width={width} height={height} camera={{fov: 30, position: [0, 0, 8], near: 0.1, far: 50}} gl={{antialias: true}}>
           <Scene />
         </ThreeCanvas>
       </AbsoluteFill>
