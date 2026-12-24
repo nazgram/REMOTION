@@ -1,0 +1,20 @@
+{
+  "name": "year-end-sale-9x16",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio",
+    "sfx": "python3 scripts/sfx.py",
+    "render": "remotion render YearEndSale out/YearEndSale_9x16.mp4 --crf=17"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.551",
+    "@remotion/fonts": "4.0.551",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "remotion": "4.0.551"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.0",
+    "typescript": "5.8.3"
+  }
+}
